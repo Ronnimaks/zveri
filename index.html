@@ -1,85 +1,20 @@
-<!DOCTYPE html>
-<!-- ИГРА «ВЫРАСТИ ЗВЕРЯ», пробная версия.
-     index.html - разметка экранов, style.css - внешний вид,
-     balance.js - все числа сложности, game.js - как всё работает, img/ - картинки. -->
+<!doctype html>
 <html lang="ru">
-<head>
-<meta charset="utf-8">
-<title>Вырасти зверя</title>
-<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<meta name="theme-color" content="#0b2a30">
-<meta name="robots" content="noindex">
-<meta name="apple-mobile-web-app-capable" content="yes">
-<link rel="apple-touch-icon" href="img/icon.png"><link rel="icon" href="img/icon.png">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Rubik:wght@500;700&family=Russo+One&display=swap">
-<link rel="stylesheet" href="style.css">
-</head>
-<body>
-<!-- ЗНАЧКИ -->
-<svg width="0" height="0" style="position:absolute" aria-hidden="true">
-  <symbol id="i-fish" viewBox="0 0 32 32"><path d="M2 9c3 2 5 4 6 7-1 3-3 5-6 7 1-5 1-9 0-14z" fill="#e0752f"/><path d="M6 16c5-9 17-10 24 0-7 10-19 9-24 0z" fill="#ff9a4a"/><path d="M9 18c6 5 14 5 20-1-6 8-15 9-20 1z" fill="#ffd9a8"/><circle cx="24" cy="14.5" r="1.9" fill="#2a1a12"/><path d="M18 11c-2 3-2 7 0 10" stroke="#e0752f" stroke-width="1.6" fill="none"/></symbol>
-  <symbol id="i-stone" viewBox="0 0 32 32"><path d="M5 22 9 10l9-5 8 7 2 11-9 5H9z" fill="#8c9aa3"/><path d="m9 10 9-5 8 7-8 3z" fill="#c9d3d9"/><path d="m18 15 8-3 2 11-9 5z" fill="#6d7a83"/></symbol>
-  <symbol id="i-crystal" viewBox="0 0 32 32"><path d="m16 1 8 9-3 17-5 4-5-4L8 10z" fill="#2fb9ea"/><path d="m16 1 8 9-8 3-8-3z" fill="#c8f5ff"/><path d="M16 13v18l5-4 3-17z" fill="#1788bd"/></symbol>
-  <symbol id="i-shield" viewBox="0 0 32 32"><path d="M16 2c5 3 8 4 12 4 0 12-3 19-12 24C7 25 4 18 4 6c4 0 7-1 12-4z" fill="#c98a4b"/><path d="M16 6c4 2 6 3 9 3-1 9-3 14-9 18z" fill="#8d5a2b"/><path d="M16 11a5 5 0 1 1-5 5 3 3 0 1 0 3-3" stroke="#7fe6ff" stroke-width="2.2" fill="none" stroke-linecap="round"/></symbol>
-  <symbol id="i-book" viewBox="0 0 32 32"><path d="M3 7c5-2 9-2 13 1 4-3 8-3 13-1v19c-5-2-9-2-13 1-4-3-8-3-13-1z" fill="#f6ead0"/><path d="M16 8v19" stroke="#8d5a2b" stroke-width="2"/><path d="m22 11 2 3 3 1-3 2-1 3-3-2-3 0" fill="#c98a4b"/></symbol>
-  <symbol id="i-gear" viewBox="0 0 32 32"><path fill="#f6ead0" fill-rule="evenodd" d="m13 2-1 4-3 1-3-2-4 4 2 4-1 3-1 1v3l4 1 1 3-2 3 4 4 4-2 3 1 1 3h4l1-4 3-1 3 2 4-4-2-4 1-3 2-1v-3l-4-1-1-3 2-3-4-4-4 2-3-1-1-3zm3 9a5 5 0 1 1 0 10 5 5 0 0 1 0-10z"/></symbol>
-  <symbol id="i-lock" viewBox="0 0 32 32"><path d="M9 14v-4a7 7 0 0 1 14 0v4" stroke="#f6ead0" stroke-width="3" fill="none"/><rect x="6" y="14" width="20" height="15" rx="3" fill="#c98a4b"/><circle cx="16" cy="21" r="2.5" fill="#3b2412"/></symbol>
-  <symbol id="i-star" viewBox="0 0 32 32"><path d="m16 2 4 9 10 1-7 7 2 10-9-5-9 5 2-10-7-7 10-1z" fill="#ffc63d" stroke="#7a4a10" stroke-width="2" stroke-linejoin="round"/></symbol>
-</svg>
-
-<main id="game">
-  <canvas id="cv"></canvas>
-
-  <!-- ВЕРХ: запасы -->
-  <header id="top">
-    <div class="res" id="r-food"><svg><use href="#i-fish"/></svg><b>0</b></div>
-    <div class="res" id="r-stone"><svg><use href="#i-stone"/></svg><b>0</b></div>
-    <div class="res" id="r-cr"><svg><use href="#i-crystal"/></svg><b>0</b></div>
-    <button class="ico" id="b-book" aria-label="Коллекция"><svg><use href="#i-book"/></svg></button>
-    <button class="ico" id="b-set" aria-label="Настройки"><svg><use href="#i-gear"/></svg></button>
-  </header>
-
-  <!-- ЛАГЕРЬ -->
-  <section id="camp">
-    <button id="quest"><span></span><i></i></button>
-    <button class="basket" id="bk-food"><svg class="ring" viewBox="0 0 64 64"><circle cx="32" cy="32" r="28"/><circle class="p" cx="32" cy="32" r="28"/></svg><svg><use href="#i-fish"/></svg><b></b></button>
-    <button class="basket" id="bk-stone"><svg class="ring" viewBox="0 0 64 64"><circle cx="32" cy="32" r="28"/><circle class="p" cx="32" cy="32" r="28"/></svg><svg><use href="#i-stone"/></svg><b></b></button>
-    <div id="joy">Радуется - добыча вдвое больше</div>
-    <div id="panel">
-      <div id="who"><h1></h1><div id="stars"></div><em></em></div>
-      <div class="bar" id="xp"><i></i><span></span></div>
-      <button id="b-evo"></button>
-      <div class="row">
-        <button class="big" id="b-feed"><strong>Кормить</strong><small></small></button>
-        <button class="big fight" id="b-fight"><strong>В бой</strong><small></small></button>
-      </div>
-      <div class="row ups">
-        <button data-up="f"><svg><use href="#i-fish"/></svg><strong>Рыбалка</strong><em></em><small></small></button>
-        <button data-up="q"><svg><use href="#i-stone"/></svg><strong>Камень</strong><em></em><small></small></button>
-        <button data-up="a"><svg><use href="#i-shield"/></svg><strong>Броня</strong><em></em><small></small></button>
-      </div>
-    </div>
-  </section>
-
-  <!-- БОЙ -->
-  <section id="fight" hidden>
-    <div id="hps">
-      <div><b id="n1"></b><div class="bar hp me" id="hp1"><i></i><span></span></div></div>
-      <div><b id="n2"></b><div class="bar hp" id="hp2"><i></i><span></span></div></div>
-    </div>
-    <div id="tip"></div>
-    <div id="acts">
-      <button id="b-shield"><svg><use href="#i-shield"/></svg><strong>Щит</strong><i class="cd"></i></button>
-      <button id="b-ult"><i class="fill"></i><strong>Залп</strong></button>
-    </div>
-    <button id="b-flee">Уйти</button>
-  </section>
-
-  <div id="evo-text" hidden><p></p><h2></h2><div></div><button class="cta">Дальше</button></div>
-  <div id="modal" hidden><div id="box"></div></div>
-  <div id="load">Загрузка</div>
-</main>
-<script src="balance.js"></script>
-<script src="game.js"></script>
-</body>
+  <head>
+    <meta charset="UTF-8" />
+    <title>Вырасти зверя</title>
+    <meta name="description" content="Вырасти хранителя океана: 7 стадий за 7 дней" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
+    <meta name="theme-color" content="#06252b" />
+    <meta name="robots" content="noindex" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <link rel="icon" href="./img/icon.png" /><link rel="apple-touch-icon" href="./img/icon.png" />
+    <link rel="preload" as="image" href="./img/bg.webp" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" /><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Dela+Gothic+One&family=Rubik:wght@500;600;700;800;900&display=swap" rel="stylesheet" />
+    <script type="module" crossorigin src="./assets/index-D6BF98Fr.js"></script>
+    <link rel="stylesheet" crossorigin href="./assets/index-CtJUqg25.css">
+  </head>
+  <body><div id="root"></div></body>
 </html>
